@@ -87,7 +87,7 @@
         <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Estaciones de Evaluación</span>
         <h2 class="text-2xl font-extrabold text-white mt-1">Selecciona el ejercicio a analizar</h2>
         <p class="text-sm text-gray-400 mt-1 max-w-2xl">
-          Abre la vista dedicada de cada movimiento para evaluar técnica en video o cámara en vivo (PC/celular), seleccionar al atleta en escenas con varias personas y medir caída de velocidad y ritmo.
+          Abre la vista dedicada de cada movimiento para evaluar técnica en video o cámara en vivo (PC/celular), seleccionar al atleta en escenas con varias personas y registrar repeticiones válidas y no-reps.
         </p>
       </div>
       <div class="text-xs text-gray-400 bg-gray-900/90 border border-gray-800 rounded-lg px-3.5 py-2.5">
@@ -101,7 +101,7 @@
   </section>
 
   <!-- =========================================================
-       PÁGINA 2: VISTA DEDICADA POR MOVIMIENTO (MISMA ESTÉTICA V1)
+       PÁGINA 2: VISTA DEDICADA POR MOVIMIENTO
        ========================================================= -->
   <main id="analyzerView" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
 
@@ -222,7 +222,7 @@
       </div>
     </div>
 
-    <!-- Columna Derecha: Telemetría, Fatiga e Historial (4 cols) -->
+    <!-- Columna Derecha: Contadores, Telemetría e Historial (4 cols) -->
     <div class="lg:col-span-4 flex flex-col gap-4">
 
       <!-- Contadores Principales -->
@@ -267,7 +267,7 @@
           </div>
         </div>
 
-        <!-- Fase actual y Ritmo -->
+        <!-- Fase actual y Duración de última repetición -->
         <div class="flex items-center justify-between text-xs bg-gray-900/70 border border-gray-800 rounded-lg px-3 py-2">
           <div>
             <span class="text-gray-400">Fase: </span>
@@ -280,36 +280,8 @@
         </div>
       </div>
 
-      <!-- Indicadores de Fatiga y Velocidad Concéntrica -->
-      <div class="panel rounded-xl p-4 flex flex-col gap-3">
-        <div class="flex items-center justify-between">
-          <h3 class="text-xs font-bold uppercase tracking-wider text-gray-400">Fatiga & Caída de Velocidad</h3>
-          <span id="baselinePaceBadge" class="text-[11px] text-emerald-400 bg-gray-800 px-2 py-0.5 rounded">Base: -- s</span>
-        </div>
-
-        <div class="grid grid-cols-3 gap-2 text-center">
-          <div class="bg-gray-900/90 border border-gray-800 rounded-lg p-2.5">
-            <div class="text-[11px] text-gray-400 truncate">Vel. Subida</div>
-            <div id="ascentSpeedValue" class="text-lg font-bold text-sky-400 mt-0.5">-- °/s</div>
-            <div class="text-[10px] text-gray-500 mt-0.5">Concéntrica</div>
-          </div>
-
-          <div class="bg-gray-900/90 border border-gray-800 rounded-lg p-2.5">
-            <div class="text-[11px] text-gray-400 truncate">Caída Vel.</div>
-            <div id="velocityDropValue" class="text-lg font-bold text-white mt-0.5">0.0%</div>
-            <div class="text-[10px] text-gray-500 mt-0.5">vs 3 iniciales</div>
-          </div>
-
-          <div class="bg-gray-900/90 border border-gray-800 rounded-lg p-2.5">
-            <div class="text-[11px] text-gray-400 truncate">Pérdida Ritmo</div>
-            <div id="paceLossValue" class="text-lg font-bold text-white mt-0.5">0.0%</div>
-            <div class="text-[10px] text-gray-500 mt-0.5">Duración rep</div>
-          </div>
-        </div>
-      </div>
-
       <!-- Historial de Repeticiones -->
-      <div class="panel rounded-xl p-4 flex-1 flex flex-col min-h-[240px]">
+      <div class="panel rounded-xl p-4 flex-1 flex flex-col min-h-[260px]">
         <div class="flex items-center justify-between mb-3">
           <h3 class="text-xs font-bold uppercase tracking-wider text-gray-400">Registro de Repeticiones</h3>
           <div class="flex gap-1.5">
@@ -322,7 +294,7 @@
           </div>
         </div>
 
-        <div id="repLogList" class="flex-1 overflow-y-auto space-y-2 max-h-[300px] pr-1">
+        <div id="repLogList" class="flex-1 overflow-y-auto space-y-2 max-h-[340px] pr-1">
           <div class="text-xs text-gray-500 text-center py-8">
             Aún no se registran repeticiones en esta sesión.
           </div>
@@ -410,9 +382,7 @@
     let noReps = 0;
     let repHistory = [];
     let phase = "top"; // 'top' | 'descending' | 'ascending' | 'plank' | 'jump_load' | 'airborne'
-    let tStart = null;
-    let tBottom = null;
-    let angleAtBottom = null;
+    let repStartTime = null;
     let minMetric1InRep = 180;
     let minMetric2InRep = 180;
     let maxMetric1InRep = 0;
@@ -804,9 +774,7 @@
       noReps = 0;
       repHistory = [];
       phase = "top";
-      tStart = null;
-      tBottom = null;
-      angleAtBottom = null;
+      repStartTime = null;
       minMetric1InRep = 180;
       minMetric2InRep = 180;
       maxMetric1InRep = 0;
@@ -823,12 +791,6 @@
       document.getElementById("noRepsCount").textContent = "0";
       document.getElementById("lastRepTime").textContent = "-- s";
       document.getElementById("currentPhase").textContent = "En espera";
-      document.getElementById("baselinePaceBadge").textContent = "Base: -- s";
-      document.getElementById("ascentSpeedValue").textContent = "-- °/s";
-      document.getElementById("velocityDropValue").textContent = "0.0%";
-      document.getElementById("paceLossValue").textContent = "0.0%";
-      document.getElementById("velocityDropValue").className = "text-lg font-bold text-white mt-0.5";
-      document.getElementById("paceLossValue").className = "text-lg font-bold text-white mt-0.5";
       renderRepHistory();
     }
 
@@ -839,60 +801,7 @@
     document.getElementById("btnReset").addEventListener("click", resetSession);
 
     // =========================================================
-    // 8. CÁLCULO DE FATIGA, PÉRDIDA DE RITMO Y CAÍDA DE VELOCIDAD
-    // =========================================================
-    function computeFatigueMetrics(repEndSec, finalAngle) {
-      const totalTime = tStart !== null ? Math.max(0.2, repEndSec - tStart) : 1.5;
-      const effectiveBottomTime = tBottom !== null ? tBottom : tStart + totalTime * 0.5;
-      const ascentTime = Math.max(0.08, repEndSec - effectiveBottomTime);
-      const deltaAngle = Math.max(5, finalAngle - (angleAtBottom !== null ? angleAtBottom : finalAngle - 60));
-      const ascentSpeedDegPerSec = deltaAngle / ascentTime;
-
-      const validOnly = repHistory.filter((r) => r.status === "VALID");
-      const baselineSlice = validOnly.slice(-3);
-
-      const baseTime = baselineSlice.length
-        ? baselineSlice.reduce((acc, r) => acc + r.totalTime, 0) / baselineSlice.length
-        : totalTime;
-
-      const baseSpeed = baselineSlice.length
-        ? baselineSlice.reduce((acc, r) => acc + r.ascentSpeedDegPerSec, 0) / baselineSlice.length
-        : ascentSpeedDegPerSec;
-
-      const paceLossPct = baseTime > 0 ? ((totalTime - baseTime) / baseTime) * 100 : 0;
-      const velocityDropPct = baseSpeed > 0 ? ((ascentSpeedDegPerSec - baseSpeed) / baseSpeed) * 100 : 0;
-
-      return {
-        totalTime: Number(totalTime.toFixed(2)),
-        ascentTime: Number(ascentTime.toFixed(2)),
-        ascentSpeedDegPerSec: Number(ascentSpeedDegPerSec.toFixed(1)),
-        baseTime: Number(baseTime.toFixed(2)),
-        paceLossPct: Number(paceLossPct.toFixed(1)),
-        velocityDropPct: Number(velocityDropPct.toFixed(1))
-      };
-    }
-
-    function updateFatigueUI(metrics) {
-      document.getElementById("baselinePaceBadge").textContent = `Base: ${metrics.baseTime.toFixed(2)} s`;
-      document.getElementById("ascentSpeedValue").textContent = `${metrics.ascentSpeedDegPerSec.toFixed(1)} °/s`;
-
-      const velEl = document.getElementById("velocityDropValue");
-      const paceEl = document.getElementById("paceLossValue");
-
-      velEl.textContent = `${metrics.velocityDropPct > 0 ? "+" : ""}${metrics.velocityDropPct.toFixed(1)}%`;
-      paceEl.textContent = `${metrics.paceLossPct > 0 ? "+" : ""}${metrics.paceLossPct.toFixed(1)}%`;
-
-      const highFatigue = metrics.velocityDropPct <= -20 || metrics.paceLossPct >= 20;
-      velEl.className = `text-lg font-bold mt-0.5 ${metrics.velocityDropPct <= -20 ? "text-red-400" : "text-emerald-400"}`;
-      paceEl.className = `text-lg font-bold mt-0.5 ${metrics.paceLossPct >= 20 ? "text-red-400" : "text-amber-300"}`;
-
-      if (highFatigue && validReps >= 3) {
-        showAlert(`Fatiga detectada: caída de vel. ${metrics.velocityDropPct.toFixed(1)}%`, "warning");
-      }
-    }
-
-    // =========================================================
-    // 9. LÓGICA DE EVALUACIÓN BIOMECÁNICA
+    // 8. LÓGICA DE EVALUACIÓN BIOMECÁNICA
     // =========================================================
     function analyzeBiomechanics(landmarks, nowSec) {
       const leftVis = (landmarks[11].visibility || 0.9) + (landmarks[23].visibility || 0.9) + (landmarks[25].visibility || 0.9);
@@ -962,20 +871,14 @@
         document.getElementById("currentPhase").textContent = "Posición inicial";
         if (k < 145) {
           phase = "descending";
-          tStart = nowSec;
-          tBottom = nowSec;
-          angleAtBottom = k;
+          repStartTime = nowSec;
           minMetric1InRep = k;
           reachedValidDepth = false;
           postureWarningInRep = false;
         }
       } else if (phase === "descending") {
         document.getElementById("currentPhase").textContent = "Descenso (Sentadilla)";
-        if (k < minMetric1InRep) {
-          minMetric1InRep = k;
-          angleAtBottom = k;
-          tBottom = nowSec;
-        }
+        if (k < minMetric1InRep) minMetric1InRep = k;
         if (k <= 90) reachedValidDepth = true;
         if (smoothAngles.m3 > 38 && !postureWarningInRep) {
           postureWarningInRep = true;
@@ -985,11 +888,11 @@
       } else if (phase === "ascending") {
         document.getElementById("currentPhase").textContent = "Subida / Extensión";
         if (k >= 160 && h >= 160) {
-          const fatigue = computeFatigueMetrics(nowSec, k);
+          const duration = repStartTime ? (nowSec - repStartTime).toFixed(2) : "1.50";
           if (reachedValidDepth) {
-            recordRep(true, `Rodilla mín: ${Math.round(minMetric1InRep)}°`, fatigue);
+            recordRep(true, `Rodilla mín: ${Math.round(minMetric1InRep)}°`, duration);
           } else {
-            recordRep(false, `Faltó profundidad (${Math.round(minMetric1InRep)}° > 90°)`, fatigue);
+            recordRep(false, `Faltó profundidad (${Math.round(minMetric1InRep)}° > 90°)`, duration);
           }
           phase = "top";
         }
@@ -1019,9 +922,7 @@
         document.getElementById("currentPhase").textContent = "De pie / Transición";
         if (fk < 140 || bk < 140) {
           phase = "descending";
-          tStart = nowSec;
-          tBottom = nowSec;
-          angleAtBottom = Math.min(fk, bk);
+          repStartTime = nowSec;
           minMetric1InRep = fk;
           minMetric2InRep = bk;
           maxTorsoTiltInRep = tilt;
@@ -1032,11 +933,6 @@
         document.getElementById("currentPhase").textContent = "Descenso de zancada";
         if (fk < minMetric1InRep) minMetric1InRep = fk;
         if (bk < minMetric2InRep) minMetric2InRep = bk;
-        const minNow = Math.min(fk, bk);
-        if (angleAtBottom === null || minNow < angleAtBottom) {
-          angleAtBottom = minNow;
-          tBottom = nowSec;
-        }
         if (tilt > maxTorsoTiltInRep) maxTorsoTiltInRep = tilt;
         if (fk <= maxFrontKnee && bk <= maxBackKnee) reachedValidDepth = true;
 
@@ -1048,12 +944,12 @@
       } else if (phase === "ascending") {
         document.getElementById("currentPhase").textContent = "Recuperación / Extensión";
         if (lKnee >= standingExt && rKnee >= standingExt && lHip >= standingExt && rHip >= standingExt) {
-          const fatigue = computeFatigueMetrics(nowSec, Math.max(lKnee, rKnee));
+          const duration = repStartTime ? (nowSec - repStartTime).toFixed(2) : "1.80";
           const detail = `Del: ${Math.round(minMetric1InRep)}° | Tras: ${Math.round(minMetric2InRep)}° | Torso: ${Math.round(maxTorsoTiltInRep)}°`;
           if (reachedValidDepth) {
-            recordRep(true, detail, fatigue);
+            recordRep(true, detail, duration);
           } else {
-            recordRep(false, `Zancada corta (${detail})`, fatigue);
+            recordRep(false, `Zancada corta (${detail})`, duration);
           }
           phase = "top";
         }
@@ -1094,9 +990,7 @@
         document.getElementById("currentPhase").textContent = "De pie (Inicio Burpee)";
         if (hAng < 58 || kAng < 120) {
           phase = "plank";
-          tStart = nowSec;
-          tBottom = nowSec;
-          angleAtBottom = kAng;
+          repStartTime = nowSec;
           resetBBJAttempt();
           bbjState.minHorizontalAngle = hAng;
         }
@@ -1104,7 +998,6 @@
         document.getElementById("currentPhase").textContent = "Plancha / Pecho al suelo";
         if (hAng < bbjState.minHorizontalAngle) {
           bbjState.minHorizontalAngle = hAng;
-          tBottom = nowSec;
         }
 
         const hipNearGround = Math.abs(midHipY - bbjState.groundAnkleY) <= bbjState.standingBodyHeight * 0.28;
@@ -1121,8 +1014,6 @@
         document.getElementById("currentPhase").textContent = "Recogida y Carga de Salto";
         if (kAng < bbjState.minLoadKneeAngle) {
           bbjState.minLoadKneeAngle = kAng;
-          angleAtBottom = kAng;
-          tBottom = nowSec;
         }
 
         const ankleSplit = Math.abs(landmarks[27].x - landmarks[28].x);
@@ -1138,9 +1029,9 @@
           phase = "airborne";
           bbjState.maxJumpLiftPct = liftPct;
           bbjState.maxJumpAdvancePct = currentAdvancePct;
-        } else if (hAng > 74 && kAng > 164 && nowSec - tBottom > 0.75) {
-          const fatigue = computeFatigueMetrics(nowSec, 170);
-          recordRep(false, `Sin salto (Plancha: ${Math.round(bbjState.minHorizontalAngle)}° | Avance: 0%)`, fatigue);
+        } else if (hAng > 74 && kAng > 164 && repStartTime && nowSec - repStartTime > 1.8) {
+          const duration = (nowSec - repStartTime).toFixed(2);
+          recordRep(false, `Sin salto (Plancha: ${Math.round(bbjState.minHorizontalAngle)}° | Avance: 0%)`, duration);
           phase = "top";
         }
       } else if (phase === "airborne") {
@@ -1157,15 +1048,15 @@
 
         const landed = midAnkleY >= bbjState.groundAnkleY - bbjState.standingBodyHeight * 0.035;
         if (landed && kAng >= 135) {
-          const fatigue = computeFatigueMetrics(nowSec, Math.max(160, kAng));
+          const duration = repStartTime ? (nowSec - repStartTime).toFixed(2) : "2.80";
           const detail = `Plancha: ${Math.round(bbjState.minHorizontalAngle)}° | Impulso: ${Math.round(bbjState.minLoadKneeAngle)}° | Avance: ${Math.round(bbjState.maxJumpAdvancePct)}%`;
 
           if (bbjState.validPlankAchieved && bbjState.validTakeoffAchieved) {
-            recordRep(true, detail, fatigue);
+            recordRep(true, detail, duration);
           } else if (!bbjState.validPlankAchieved) {
-            recordRep(false, `No bajó pecho/plancha (${Math.round(bbjState.minHorizontalAngle)}° > 25°)`, fatigue);
+            recordRep(false, `No bajó pecho/plancha (${Math.round(bbjState.minHorizontalAngle)}° > 25°)`, duration);
           } else {
-            recordRep(false, `Salto/avance insuficiente (${Math.round(bbjState.maxJumpAdvancePct)}% < 12%)`, fatigue);
+            recordRep(false, `Salto/avance insuficiente (${Math.round(bbjState.maxJumpAdvancePct)}% < 12%)`, duration);
           }
 
           bbjState.groundAnkleY = midAnkleY;
@@ -1187,28 +1078,23 @@
         document.getElementById("currentPhase").textContent = "Posición Rack";
         if (e > 110) {
           phase = "ascending";
-          tStart = nowSec;
-          tBottom = nowSec;
-          angleAtBottom = e;
+          repStartTime = nowSec;
           maxMetric1InRep = e;
           reachedValidDepth = false;
         }
       } else if (phase === "ascending") {
         document.getElementById("currentPhase").textContent = "Empuje Vertical";
-        if (e > maxMetric1InRep) {
-          maxMetric1InRep = e;
-          tBottom = nowSec;
-        }
+        if (e > maxMetric1InRep) maxMetric1InRep = e;
         if (e >= 165 && s >= 160) reachedValidDepth = true;
         if (e < maxMetric1InRep - 15) phase = "descending";
       } else if (phase === "descending") {
         document.getElementById("currentPhase").textContent = "Retorno a Rack";
         if (e <= 95) {
-          const fatigue = computeFatigueMetrics(nowSec, maxMetric1InRep);
+          const duration = repStartTime ? (nowSec - repStartTime).toFixed(2) : "1.40";
           if (reachedValidDepth) {
-            recordRep(true, `Bloqueo codo: ${Math.round(maxMetric1InRep)}°`, fatigue);
+            recordRep(true, `Bloqueo codo: ${Math.round(maxMetric1InRep)}°`, duration);
           } else {
-            recordRep(false, `Sin bloqueo superior (${Math.round(maxMetric1InRep)}° < 165°)`, fatigue);
+            recordRep(false, `Sin bloqueo superior (${Math.round(maxMetric1InRep)}° < 165°)`, duration);
           }
           phase = "top";
         }
@@ -1228,20 +1114,14 @@
         document.getElementById("currentPhase").textContent = "Bloqueo Superior";
         if (h < 145) {
           phase = "descending";
-          tStart = nowSec;
-          tBottom = nowSec;
-          angleAtBottom = h;
+          repStartTime = nowSec;
           minMetric1InRep = h;
           reachedValidDepth = false;
           postureWarningInRep = false;
         }
       } else if (phase === "descending") {
         document.getElementById("currentPhase").textContent = "Bisagra de Cadera";
-        if (h < minMetric1InRep) {
-          minMetric1InRep = h;
-          angleAtBottom = h;
-          tBottom = nowSec;
-        }
+        if (h < minMetric1InRep) minMetric1InRep = h;
         if (h <= 115) reachedValidDepth = true;
         if (h < 65 && !postureWarningInRep) {
           postureWarningInRep = true;
@@ -1251,11 +1131,11 @@
       } else if (phase === "ascending") {
         document.getElementById("currentPhase").textContent = "Extensión de Cadera";
         if (h >= 165 && k >= 165) {
-          const fatigue = computeFatigueMetrics(nowSec, h);
+          const duration = repStartTime ? (nowSec - repStartTime).toFixed(2) : "1.60";
           if (reachedValidDepth) {
-            recordRep(true, `Bisagra mín: ${Math.round(minMetric1InRep)}°`, fatigue);
+            recordRep(true, `Bisagra mín: ${Math.round(minMetric1InRep)}°`, duration);
           } else {
-            recordRep(false, `Bisagra incompleta (${Math.round(minMetric1InRep)}°)`, fatigue);
+            recordRep(false, `Bisagra incompleta (${Math.round(minMetric1InRep)}°)`, duration);
           }
           phase = "top";
         }
@@ -1268,7 +1148,7 @@
       document.getElementById("metric3Value").textContent = `${Math.round(v3)}°`;
     }
 
-    function recordRep(isValid, note, fatigue) {
+    function recordRep(isValid, note, durationSec) {
       if (isValid) {
         validReps++;
         document.getElementById("validRepsCount").textContent = validReps;
@@ -1279,20 +1159,14 @@
         showAlert(`NO-REP: ${note}`, "error");
       }
 
-      document.getElementById("lastRepTime").textContent = `${fatigue.totalTime.toFixed(2)} s`;
-      updateFatigueUI(fatigue);
+      document.getElementById("lastRepTime").textContent = `${durationSec} s`;
 
       repHistory.unshift({
         index: validReps + noReps,
         exercise: EXERCISE_CONFIG[currentExercise].name,
         status: isValid ? "VALID" : "NO-REP",
         note,
-        totalTime: fatigue.totalTime,
-        ascentTime: fatigue.ascentTime,
-        ascentSpeedDegPerSec: fatigue.ascentSpeedDegPerSec,
-        baseTime: fatigue.baseTime,
-        paceLossPct: fatigue.paceLossPct,
-        velocityDropPct: fatigue.velocityDropPct,
+        duration: durationSec,
         timestamp: new Date().toLocaleTimeString()
       });
 
@@ -1316,8 +1190,7 @@
                 <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${r.status === "VALID" ? "badge-rep" : "badge-norep"}">
                   ${r.status}
                 </span>
-                <span class="text-gray-400 text-[11px]">${r.totalTime.toFixed(2)}s</span>
-                <span class="text-sky-400 text-[10px]">${r.ascentSpeedDegPerSec}°/s</span>
+                <span class="text-gray-400 text-[11px]">${r.duration}s</span>
               </div>
               <div class="text-gray-400 text-[11px] mt-1">${r.note}</div>
             </div>
@@ -1329,7 +1202,7 @@
     }
 
     // =========================================================
-    // 10. RENDERIZADO DE ESQUELETO Y ARCOS ANGULARES (ESTILO V1)
+    // 9. RENDERIZADO DE ESQUELETO Y ARCOS ANGULARES
     // =========================================================
     function drawOverlay(landmarks, evalResult, others = []) {
       const w = canvas.width;
@@ -1442,11 +1315,10 @@
     }
 
     // =========================================================
-    // 11. MODO SIMULACIÓN DEMO (POSE SINTÉTICA + FATIGA PROGRESIVA)
+    // 10. MODO SIMULACIÓN DEMO (POSE SINTÉTICA)
     // =========================================================
     function generateSyntheticPoses(t) {
-      const fatigueFactor = 1 + Math.max(0, (t - 6) * 0.045);
-      const cycle = (Math.sin(t * (2.4 / fatigueFactor)) + 1) / 2;
+      const cycle = (Math.sin(t * 2.4) + 1) / 2;
       const athlete = Array.from({ length: 33 }, () => ({ x: 0.5, y: 0.5, visibility: 0.99 }));
 
       if (currentExercise === "wallball") {
@@ -1460,7 +1332,7 @@
         athlete[25] = athlete[26] = { x: 0.52 + (1 - cycle) * 0.08, y: 0.68 + squatDepth * 0.15, visibility: 0.99 };
         athlete[27] = athlete[28] = { x: 0.48, y: 0.88, visibility: 0.99 };
       } else if (currentExercise === "sandbag_lunges" || currentExercise === "bodyweight_lunges") {
-        const stepPhase = Math.sin(t * (2.2 / fatigueFactor));
+        const stepPhase = Math.sin(t * 2.2);
         const depth = Math.abs(stepPhase);
         const hipY = 0.47 + depth * 0.17;
         const lean = currentExercise === "sandbag_lunges" ? depth * 0.055 : depth * 0.018;
@@ -1483,7 +1355,7 @@
           athlete[27] = { x: 0.48 - depth * 0.22, y: 0.87, visibility: 0.99 };
         }
       } else if (currentExercise === "burpee_broad_jump") {
-        const period = 3.2 * fatigueFactor;
+        const period = 3.2;
         const p = (t % period) / period;
         const groundY = 0.88;
 
@@ -1569,7 +1441,7 @@
     }
 
     // =========================================================
-    // 12. BUCLE PRINCIPAL DE RENDERIZADO Y ANÁLISIS
+    // 11. BUCLE PRINCIPAL DE RENDERIZADO Y ANÁLISIS
     // =========================================================
     function drawSourceToCanvas(source) {
       ctx.save();
@@ -1635,7 +1507,7 @@
     requestAnimationFrame(renderLoop);
 
     // =========================================================
-    // 13. CONTROLES DE ENTRADA (VIDEO / CÁMARA / DEMO)
+    // 12. CONTROLES DE ENTRADA (VIDEO / CÁMARA / DEMO)
     // =========================================================
     function enableControls() {
       emptyState.classList.add("hidden");
@@ -1789,7 +1661,7 @@
     });
 
     // =========================================================
-    // 14. EXPORTACIÓN DE TELEMETRÍA (CSV / JSON)
+    // 13. EXPORTACIÓN DE TELEMETRÍA (CSV / JSON)
     // =========================================================
     document.getElementById("btnExportJSON").addEventListener("click", () => {
       if (repHistory.length === 0) return showAlert("No hay datos para exportar", "warning");
@@ -1799,34 +1671,8 @@
 
     document.getElementById("btnExportCSV").addEventListener("click", () => {
       if (repHistory.length === 0) return showAlert("No hay datos para exportar", "warning");
-      const headers = [
-        "Rep",
-        "Ejercicio",
-        "Estado",
-        "Detalle",
-        "Duracion_Total_s",
-        "Tiempo_Subida_s",
-        "Velocidad_Subida_deg_s",
-        "Ritmo_Base_s",
-        "Caida_Velocidad_pct",
-        "Perdida_Ritmo_pct",
-        "Hora"
-      ];
-      const rows = repHistory.map((r) =>
-        [
-          r.index,
-          `"${r.exercise}"`,
-          r.status,
-          `"${r.note}"`,
-          r.totalTime,
-          r.ascentTime,
-          r.ascentSpeedDegPerSec,
-          r.baseTime,
-          r.velocityDropPct,
-          r.paceLossPct,
-          r.timestamp
-        ].join(",")
-      );
+      const headers = ["Rep", "Ejercicio", "Estado", "Detalle", "Duracion_s", "Hora"];
+      const rows = repHistory.map((r) => [r.index, `"${r.exercise}"`, r.status, `"${r.note}"`, r.duration, r.timestamp].join(","));
       const blob = new Blob([[headers.join(","), ...rows].join("\n")], { type: "text/csv;charset=utf-8;" });
       downloadBlob(blob, `form_analyzer_${currentExercise}.csv`);
     });
@@ -1841,7 +1687,7 @@
     }
 
     // =========================================================
-    // 15. INICIALIZACIÓN DE VISTAS Y RUTA ACTUAL
+    // 14. INICIALIZACIÓN DE VISTAS Y RUTA ACTUAL
     // =========================================================
     renderHomeCards();
     applyRoute(window.location.hash || "#home");
