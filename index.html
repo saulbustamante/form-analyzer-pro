@@ -158,57 +158,57 @@
         </div>
       </div>
 
-      <!-- Visor Principal -->
-      <div class="panel rounded-xl overflow-hidden relative bg-black aspect-video flex items-center justify-center">
-        <video id="videoElement" class="hidden" playsinline muted></video>
-        <canvas id="outputCanvas" width="1280" height="720" class="max-h-[68vh] object-contain"></canvas>
+      <!-- Barra de Reproducción Completa (Disponible en todas las estaciones) -->
+      <div id="playbackControls" class="panel rounded-xl p-3 flex flex-col gap-3 opacity-50 pointer-events-none">
+        <!-- Línea de tiempo arrastrable (Seek Bar) y reloj MM:SS -->
+        <div id="seekBarContainer" class="flex items-center gap-3">
+          <span id="currentTimeLabel" class="text-[11px] font-mono text-gray-300 w-11 text-right">00:00</span>
+          <input type="range" id="videoSeekBar" min="0" max="100" step="0.01" value="0" class="flex-1 accent-emerald-500 h-1.5 bg-gray-800 rounded-lg cursor-pointer" />
+          <span id="durationTimeLabel" class="text-[11px] font-mono text-gray-400 w-11">00:00</span>
+        </div>
 
-        <!-- Placeholder inicial -->
-        <div id="emptyState" class="absolute inset-0 flex flex-col items-center justify-center text-center p-6 bg-gray-950/90">
-          <div class="w-14 h-14 rounded-full bg-gray-900 border border-gray-800 flex items-center justify-center mb-3 text-emerald-400 text-2xl">
-            🎥
+        <!-- Controles de transporte, cuadros, velocidad y opciones visuales -->
+        <div class="flex flex-wrap items-center justify-between gap-2.5">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" id="btnBack5s" title="Retroceder 5 segundos" class="bg-gray-800 hover:bg-gray-700 text-gray-200 text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-gray-700">
+              -5s
+            </button>
+            <button type="button" id="btnPrevFrame" title="Retroceder 1 cuadro" class="bg-gray-800 hover:bg-gray-700 text-gray-200 text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-gray-700">
+              -1 Cuadro
+            </button>
+            <button type="button" id="btnPlayPause" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition">
+              Pausar
+            </button>
+            <button type="button" id="btnStepFrame" title="Avanzar 1 cuadro" class="bg-gray-800 hover:bg-gray-700 text-gray-200 text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-gray-700">
+              +1 Cuadro
+            </button>
+            <button type="button" id="btnFwd5s" title="Adelantar 5 segundos" class="bg-gray-800 hover:bg-gray-700 text-gray-200 text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-gray-700">
+              +5s
+            </button>
           </div>
-          <h2 id="emptyStateTitle" class="text-base font-semibold text-white mb-1">Carga un video de entrenamiento o inicia la simulación</h2>
-          <p class="text-xs text-gray-400 max-w-md mb-4">
-            Graba preferentemente de perfil (vista lateral de 45° a 90°) para medir con precisión los ángulos articulares y el desplazamiento. Si hay varias personas, haz clic sobre el atleta objetivo.
-          </p>
-          <button type="button" id="btnDemoCenter" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-4 py-2 rounded-lg transition">
-            Probar ahora con Simulación Demo
-          </button>
-        </div>
 
-        <!-- Alerta flotante de técnica -->
-        <div id="feedbackBanner" class="hidden absolute top-4 left-1/2 -translate-x-1/2 px-4 py-2 rounded-lg font-bold text-sm shadow-lg backdrop-blur-md transition-all">
-        </div>
-      </div>
+          <div class="flex items-center gap-1.5">
+            <span class="text-xs text-gray-400">Vel:</span>
+            <button type="button" data-speed="0.25" class="speed-btn bg-gray-800 hover:bg-gray-700 text-xs px-2 py-1 rounded border border-gray-700">0.25x</button>
+            <button type="button" data-speed="0.5" class="speed-btn bg-gray-800 hover:bg-gray-700 text-xs px-2 py-1 rounded border border-gray-700">0.5x</button>
+            <button type="button" data-speed="1" class="speed-btn bg-emerald-600/30 text-emerald-300 text-xs px-2 py-1 rounded border border-emerald-500/50">1.0x</button>
+            <button type="button" data-speed="1.5" class="speed-btn bg-gray-800 hover:bg-gray-700 text-xs px-2 py-1 rounded border border-gray-700">1.5x</button>
+          </div>
 
-      <!-- Barra de Reproducción -->
-      <div id="playbackControls" class="panel rounded-xl p-3 flex flex-wrap items-center justify-between gap-3 opacity-50 pointer-events-none">
-        <div class="flex items-center gap-2">
-          <button type="button" id="btnPlayPause" class="bg-gray-800 hover:bg-gray-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg border border-gray-700">
-            Pausar
-          </button>
-          <button type="button" id="btnStepFrame" class="bg-gray-800 hover:bg-gray-700 text-gray-200 text-xs font-semibold px-3 py-1.5 rounded-lg border border-gray-700">
-            +1 Cuadro
-          </button>
-        </div>
-
-        <div class="flex items-center gap-2">
-          <span class="text-xs text-gray-400">Velocidad:</span>
-          <button type="button" data-speed="0.25" class="speed-btn bg-gray-800 hover:bg-gray-700 text-xs px-2.5 py-1 rounded border border-gray-700">0.25x</button>
-          <button type="button" data-speed="0.5" class="speed-btn bg-gray-800 hover:bg-gray-700 text-xs px-2.5 py-1 rounded border border-gray-700">0.5x</button>
-          <button type="button" data-speed="1" class="speed-btn bg-emerald-600/30 text-emerald-300 text-xs px-2.5 py-1 rounded border border-emerald-500/50">1.0x</button>
-        </div>
-
-        <div class="flex items-center gap-3 text-xs text-gray-400">
-          <label class="flex items-center gap-1.5 cursor-pointer">
-            <input type="checkbox" id="toggleSkeleton" checked class="accent-emerald-500" />
-            <span>Esqueleto y Arcos</span>
-          </label>
-          <label class="flex items-center gap-1.5 cursor-pointer">
-            <input type="checkbox" id="toggleMirror" class="accent-emerald-500" />
-            <span>Espejo</span>
-          </label>
+          <div class="flex items-center gap-3 text-xs text-gray-400">
+            <label class="flex items-center gap-1.5 cursor-pointer">
+              <input type="checkbox" id="toggleLoop" checked class="accent-emerald-500" />
+              <span>Bucle</span>
+            </label>
+            <label class="flex items-center gap-1.5 cursor-pointer">
+              <input type="checkbox" id="toggleSkeleton" checked class="accent-emerald-500" />
+              <span>Esqueleto</span>
+            </label>
+            <label class="flex items-center gap-1.5 cursor-pointer">
+              <input type="checkbox" id="toggleMirror" class="accent-emerald-500" />
+              <span>Espejo</span>
+            </label>
+          </div>
         </div>
       </div>
 
@@ -314,56 +314,56 @@
       wallball: {
         name: "Wall Balls / Sentadillas",
         badge: "HYROX / CrossFit",
-        summary: "Ruptura de paralelo (rodilla <= 90°) y extensión completa de cadera/rodilla >= 160°.",
-        rule: "Ruptura de paralelo obligatoria: flexión de rodilla <= 90° en el punto más bajo y extensión completa de cadera/rodilla >= 160° al subir.",
-        m1: { label: "Rodilla", target: "Prof: <= 90°" },
-        m2: { label: "Cadera", target: "Ext: >= 160°" },
-        m3: { label: "Torso", target: "Inclin: <= 35°" }
+        summary: "Ruptura de paralelo (rodilla <= 100° o cadera a nivel de rodilla) y extensión completa >= 155°.",
+        rule: "Ruptura de paralelo obligatoria: flexión de rodilla <= 100° (o descenso de cadera al nivel de la rodilla en vista frontal) y extensión completa >= 155° al subir.",
+        m1: { label: "Rodilla", target: "Prof: <= 100°" },
+        m2: { label: "Cadera", target: "Ext: >= 155°" },
+        m3: { label: "Torso", target: "Inclin: <= 38°" }
       },
       sandbag_lunges: {
         name: "Sandbag Lunges (Con Saco)",
         badge: "HYROX Oficial",
-        summary: "Desplante con carga en hombros: rodilla delantera <= 95°, trasera <= 100°, torso <= 32° y extensión >= 165°.",
-        rule: "Desplante con carga en hombros: rodilla delantera <= 95°, rodilla trasera <= 100° (toque controlado), inclinación de torso <= 32° y extensión completa >= 165° entre pasos.",
-        m1: { label: "Rod. Delantera", target: "Obj: <= 95°" },
-        m2: { label: "Rod. Trasera", target: "Obj: <= 100°" },
-        m3: { label: "Inclin. Torso", target: "Max: <= 32°" }
+        summary: "Desplante con carga en hombros: rodilla delantera <= 105°, trasera <= 110°, torso <= 35° y cierre >= 158°.",
+        rule: "Desplante con carga en hombros: rodilla delantera <= 105°, rodilla trasera <= 110° (o descenso profundo de cadera), inclinación de torso <= 35° y extensión >= 158° entre pasos.",
+        m1: { label: "Rod. Delantera", target: "Obj: <= 105°" },
+        m2: { label: "Rod. Trasera", target: "Obj: <= 110°" },
+        m3: { label: "Inclin. Torso", target: "Max: <= 35°" }
       },
       bodyweight_lunges: {
         name: "Walking / Bodyweight Lunges (Sin Saco)",
         badge: "CrossFit / Funcional",
-        summary: "Desplante sin carga externa: rodilla delantera <= 90°, trasera <= 95°, torso erguido <= 18° y cierre >= 168°.",
-        rule: "Desplante sin carga externa: rodilla delantera <= 90°, rodilla trasera <= 95°, postura erguida estricta (torso <= 18°) y extensión vertical completa >= 168° entre zancadas.",
-        m1: { label: "Rod. Delantera", target: "Obj: <= 90°" },
-        m2: { label: "Rod. Trasera", target: "Obj: <= 95°" },
-        m3: { label: "Inclin. Torso", target: "Max: <= 18°" }
+        summary: "Desplante sin carga externa: rodilla delantera <= 100°, trasera <= 105°, torso erguido <= 22° y cierre >= 158°.",
+        rule: "Desplante sin carga externa: rodilla delantera <= 100°, rodilla trasera <= 105°, postura erguida (torso <= 22°) y extensión vertical >= 158° entre zancadas.",
+        m1: { label: "Rod. Delantera", target: "Obj: <= 100°" },
+        m2: { label: "Rod. Trasera", target: "Obj: <= 105°" },
+        m3: { label: "Inclin. Torso", target: "Max: <= 22°" }
       },
       burpee_broad_jump: {
         name: "Burpee Broad Jumps",
         badge: "HYROX Estación 4",
-        summary: "Pecho/torso al suelo (<= 25° horizontal), recogida sin pasos extra y salto horizontal con despegue simultáneo.",
-        rule: "Descenso a plancha/pecho al suelo (torso <= 25° respecto a la horizontal), recogida simultánea de ambos pies hacia las manos (rodilla <= 125°) y salto hacia adelante con despegue real de ambos pies y aterrizaje estable.",
-        m1: { label: "Plancha Horiz.", target: "Suelo: <= 25°" },
-        m2: { label: "Rodilla Impulso", target: "Carga: <= 125°" },
-        m3: { label: "Avance Salto", target: "Despegue > 12%" }
+        summary: "Pecho/torso al suelo (<= 35° horizontal) y salto horizontal hacia adelante con despegue y aterrizaje.",
+        rule: "Descenso a plancha/pecho al suelo (torso <= 35° respecto a la horizontal), recogida hacia las manos y salto hacia adelante con elevación de tobillos o extensión completa.",
+        m1: { label: "Plancha Horiz.", target: "Suelo: <= 35°" },
+        m2: { label: "Rodilla Impulso", target: "Carga: <= 130°" },
+        m3: { label: "Avance Salto", target: "Despegue > 8%" }
       },
       overhead: {
         name: "Push Press / Thrusters / Overhead",
         badge: "CrossFit",
-        summary: "Desde posición rack, empuje vertical hasta bloqueo completo de codo >= 165° y alineación de hombro >= 160°.",
-        rule: "Desde posición rack, empuje vertical hasta bloqueo completo de codo >= 165° y alineación de hombro >= 160° sobre la línea media.",
-        m1: { label: "Codo", target: "Bloq: >= 165°" },
-        m2: { label: "Hombro", target: "Alineac: >= 160°" },
-        m3: { label: "Cadera", target: "Ext: >= 165°" }
+        summary: "Empuje vertical desde rack hasta bloqueo superior de codo (>= 160°) y muñecas sobre la cabeza.",
+        rule: "Desde posición rack, empuje vertical hasta bloqueo completo de codo >= 160° con muñecas alineadas por encima de la cabeza y hombros.",
+        m1: { label: "Codo", target: "Bloq: >= 160°" },
+        m2: { label: "Hombro", target: "Alineac: >= 150°" },
+        m3: { label: "Cadera", target: "Ext: >= 158°" }
       },
       deadlift: {
         name: "Peso Muerto / Kettlebell Swings",
         badge: "Fuerza / Híbrido",
-        summary: "Bisagra de cadera controlada (<= 115°), evitando flexión lumbar excesiva (< 65°), hasta bloqueo >= 165°.",
-        rule: "Bisagra de cadera controlada (< 115°), evitando flexión lumbar excesiva (< 65°), hasta bloqueo completo de cadera >= 165°.",
-        m1: { label: "Cadera", target: "Bloq: >= 165°" },
-        m2: { label: "Rodilla", target: "Ext: >= 165°" },
-        m3: { label: "Inclin. Torso", target: "Control" }
+        summary: "Bisagra de cadera controlada (<= 125° o torso >= 35°) hasta bloqueo superior >= 160°.",
+        rule: "Bisagra de cadera controlada (cadera <= 125° o inclinación de torso >= 35°), evitando flexión lumbar extrema (< 60°), hasta bloqueo completo >= 160°.",
+        m1: { label: "Cadera", target: "Bloq: >= 160°" },
+        m2: { label: "Rodilla", target: "Ext: >= 158°" },
+        m3: { label: "Inclin. Torso", target: "Bisagra >= 35°" }
       }
     };
 
@@ -374,6 +374,7 @@
     let currentExercise = "wallball";
     let mode = "idle"; // 'idle' | 'video' | 'webcam' | 'demo'
     let isPlaying = false;
+    let isSeeking = false;
     let demoTime = 0;
     let lastTimestamp = 0;
 
@@ -436,6 +437,17 @@
     const emptyState = document.getElementById("emptyState");
     const playbackControls = document.getElementById("playbackControls");
     const feedbackBanner = document.getElementById("feedbackBanner");
+    const videoSeekBar = document.getElementById("videoSeekBar");
+    const currentTimeLabel = document.getElementById("currentTimeLabel");
+    const durationTimeLabel = document.getElementById("durationTimeLabel");
+
+    // Formateador MM:SS para la barra de tiempo del video
+    function formatTimeMMSS(seconds) {
+      if (!isFinite(seconds) || seconds < 0) return "00:00";
+      const mins = Math.floor(seconds / 60);
+      const secs = Math.floor(seconds % 60);
+      return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+    }
 
     // =========================================================
     // 3. NAVEGACIÓN MULTIPÁGINA (INICIO + PÁGINA POR ESTACIÓN)
@@ -514,39 +526,14 @@
     window.addEventListener("hashchange", () => applyRoute(window.location.hash));
 
     // =========================================================
-    // 4. INICIALIZACIÓN MEDIAPIPE POSE (MULTI-PERSONA)
+    // 5. UTILIDADES TRIGONOMÉTRICAS Y VALIDACIÓN DE LANDMARKS
     // =========================================================
-    async function initMediaPipe() {
-      try {
-        const vision = await FilesetResolver.forVisionTasks(
-          "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"
-        );
-        poseLandmarker = await PoseLandmarker.createFromOptions(vision, {
-          baseOptions: {
-            modelAssetPath:
-              "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task",
-            delegate: "GPU"
-          },
-          runningMode: "VIDEO",
-          numPoses: 4, // Detecta hasta 4 personas para seleccionar al atleta objetivo
-          minPoseDetectionConfidence: 0.45,
-          minTrackingConfidence: 0.45
-        });
-        modelStatus.textContent = "MediaPipe IA Listo";
-        modelStatus.className = "text-xs px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/40";
-      } catch (err) {
-        console.error(err);
-        modelStatus.textContent = "Error IA (Usa Modo Demo)";
-        modelStatus.className = "text-xs px-2.5 py-1 rounded-full bg-red-500/15 text-red-400 border border-red-500/40";
-      }
+    function isValidLandmark(lm) {
+      return lm && typeof lm.x === "number" && typeof lm.y === "number" && !isNaN(lm.x) && !isNaN(lm.y);
     }
 
-    initMediaPipe();
-
-    // =========================================================
-    // 5. UTILIDADES TRIGONOMÉTRICAS
-    // =========================================================
     function calculateAngle(a, b, c) {
+      if (!isValidLandmark(a) || !isValidLandmark(b) || !isValidLandmark(c)) return 180;
       const radians = Math.atan2(c.y - b.y, c.x - b.x) - Math.atan2(a.y - b.y, a.x - b.x);
       let angle = Math.abs((radians * 180.0) / Math.PI);
       if (angle > 180.0) angle = 360.0 - angle;
@@ -554,6 +541,7 @@
     }
 
     function calculateVerticalTilt(hip, shoulder) {
+      if (!isValidLandmark(hip) || !isValidLandmark(shoulder)) return 0;
       const dx = shoulder.x - hip.x;
       const dy = hip.y - shoulder.y;
       const rad = Math.atan2(Math.abs(dx), Math.max(0.001, dy));
@@ -562,13 +550,15 @@
 
     // Ángulo del torso respecto a la horizontal (0° = plancha completamente horizontal)
     function calculateHorizontalAngle(hip, shoulder) {
+      if (!isValidLandmark(hip) || !isValidLandmark(shoulder)) return 90;
       const dx = Math.abs(shoulder.x - hip.x);
       const dy = Math.abs(hip.y - shoulder.y);
       const rad = Math.atan2(dy, Math.max(0.001, dx));
       return (rad * 180.0) / Math.PI;
     }
 
-    function smooth(prev, current, alpha = 0.45) {
+    function smooth(prev, current, alpha = 0.55) {
+      if (current === null || isNaN(current)) return prev ?? 180;
       if (prev === null || isNaN(prev)) return current;
       return prev * (1 - alpha) + current * alpha;
     }
@@ -590,222 +580,14 @@
     }
 
     // =========================================================
-    // 6. SELECCIÓN DE ATLETA EN ESCENAS CON VARIAS PERSONAS
-    // =========================================================
-    function getPersonCenter(landmarks) {
-      const xs = [11, 12, 23, 24].map((i) => landmarks[i]?.x ?? 0.5);
-      const ys = [11, 12, 23, 24].map((i) => landmarks[i]?.y ?? 0.5);
-      return {
-        x: xs.reduce((a, b) => a + b, 0) / xs.length,
-        y: ys.reduce((a, b) => a + b, 0) / ys.length
-      };
-    }
-
-    function sampleTorsoColor(landmarks) {
-      colorSampleCtx.drawImage(canvas, 0, 0, colorSampleCanvas.width, colorSampleCanvas.height);
-      const cx = Math.floor(((landmarks[11].x + landmarks[12].x + landmarks[23].x + landmarks[24].x) / 4) * colorSampleCanvas.width);
-      const cy = Math.floor(((landmarks[11].y + landmarks[12].y + landmarks[23].y + landmarks[24].y) / 4) * colorSampleCanvas.height);
-      if (cx < 2 || cy < 2 || cx >= colorSampleCanvas.width - 2 || cy >= colorSampleCanvas.height - 2) return null;
-
-      const pixels = colorSampleCtx.getImageData(cx - 2, cy - 2, 5, 5).data;
-      let r = 0, g = 0, b = 0, count = 0;
-      for (let i = 0; i < pixels.length; i += 4) {
-        r += pixels[i];
-        g += pixels[i + 1];
-        b += pixels[i + 2];
-        count++;
-      }
-      return { r: r / count, g: g / count, b: b / count };
-    }
-
-    function colorDistance(c1, c2) {
-      if (!c1 || !c2) return 0.5;
-      return Math.min(1, Math.hypot(c1.r - c2.r, c1.g - c2.g, c1.b - c2.b) / 441.67);
-    }
-
-    function hexToRgb(hex) {
-      const clean = hex.replace("#", "");
-      if (clean.length !== 6) return null;
-      return {
-        r: parseInt(clean.slice(0, 2), 16),
-        g: parseInt(clean.slice(2, 4), 16),
-        b: parseInt(clean.slice(4, 6), 16)
-      };
-    }
-
-    function selectBestAthlete(allLandmarks) {
-      lastDetectedPoses = allLandmarks || [];
-      if (!lastDetectedPoses.length) return { target: null, others: [] };
-
-      if (!lockedTarget.active && !targetShirtColor) {
-        let bestIdx = 0;
-        let bestScore = -1;
-        lastDetectedPoses.forEach((lm, idx) => {
-          const span = Math.hypot(
-            (lm[27]?.x ?? 0.5) - (lm[11]?.x ?? 0.5),
-            (lm[27]?.y ?? 0.9) - (lm[11]?.y ?? 0.2)
-          );
-          const vis = ((lm[11]?.visibility ?? 0.8) + (lm[23]?.visibility ?? 0.8) + (lm[25]?.visibility ?? 0.8)) / 3;
-          const score = span * vis;
-          if (score > bestScore) {
-            bestScore = score;
-            bestIdx = idx;
-          }
-        });
-        const center = getPersonCenter(lastDetectedPoses[bestIdx]);
-        lockedTarget.centerX = center.x;
-        lockedTarget.centerY = center.y;
-        return {
-          target: lastDetectedPoses[bestIdx],
-          others: lastDetectedPoses.filter((_, idx) => idx !== bestIdx)
-        };
-      }
-
-      let bestIdx = 0;
-      let bestCost = Infinity;
-      const refColor = targetShirtColor ? hexToRgb(targetShirtColor) : lockedTarget.torsoColor;
-
-      lastDetectedPoses.forEach((lm, idx) => {
-        const center = getPersonCenter(lm);
-        const spatialDist = Math.hypot(center.x - lockedTarget.centerX, center.y - lockedTarget.centerY);
-        const sampledColor = sampleTorsoColor(lm);
-        const colDist = refColor ? colorDistance(sampledColor, refColor) : 0.3;
-        const cost = lockedTarget.active ? spatialDist * 0.65 + colDist * 0.35 : colDist;
-        if (cost < bestCost) {
-          bestCost = cost;
-          bestIdx = idx;
-        }
-      });
-
-      const chosen = lastDetectedPoses[bestIdx];
-      const newCenter = getPersonCenter(chosen);
-      lockedTarget.centerX = newCenter.x;
-      lockedTarget.centerY = newCenter.y;
-
-      return {
-        target: chosen,
-        others: lastDetectedPoses.filter((_, idx) => idx !== bestIdx)
-      };
-    }
-
-    function clearTargetSelection(silent = false) {
-      targetShirtColor = null;
-      lockedTarget.active = false;
-      lockedTarget.torsoColor = null;
-      document.getElementById("targetStatusLabel").textContent = "Auto (Mayor visibilidad) — Clic en video para fijar";
-      if (!silent) showAlert("Seguimiento automático activado", "warning");
-    }
-
-    // Fijar atleta haciendo clic directamente sobre su figura en el canvas
-    canvas.addEventListener("click", (e) => {
-      if (!lastDetectedPoses.length) return;
-      const rect = canvas.getBoundingClientRect();
-      let clickX = (e.clientX - rect.left) / rect.width;
-      const clickY = (e.clientY - rect.top) / rect.height;
-      if (document.getElementById("toggleMirror").checked) {
-        clickX = 1 - clickX;
-      }
-
-      let closestPose = null;
-      let minDist = Infinity;
-      lastDetectedPoses.forEach((lm) => {
-        const center = getPersonCenter(lm);
-        const d = Math.hypot(center.x - clickX, center.y - clickY);
-        if (d < minDist) {
-          minDist = d;
-          closestPose = lm;
-        }
-      });
-
-      if (closestPose && minDist < 0.28) {
-        const center = getPersonCenter(closestPose);
-        lockedTarget = {
-          active: true,
-          centerX: center.x,
-          centerY: center.y,
-          torsoColor: sampleTorsoColor(closestPose)
-        };
-        targetShirtColor = null;
-        document.getElementById("targetStatusLabel").textContent = "Atleta fijado por clic en video";
-        showAlert("Atleta fijado para evaluación", "success");
-      }
-    });
-
-    document.getElementById("btnApplyColor").addEventListener("click", () => {
-      targetShirtColor = document.getElementById("shirtColorPicker").value;
-      lockedTarget.active = false;
-      document.getElementById("targetStatusLabel").textContent = `Siguiendo color de ropa (${targetShirtColor})`;
-      showAlert("Siguiendo atleta por color de ropa", "warning");
-    });
-
-    document.getElementById("btnClearTarget").addEventListener("click", () => clearTargetSelection(false));
-
-    // =========================================================
-    // 7. ACTUALIZACIÓN DE UI SEGÚN EJERCICIO
-    // =========================================================
-    function updateExerciseUI() {
-      const cfg = EXERCISE_CONFIG[currentExercise];
-      document.getElementById("activeStationTitle").textContent = `Estándar de Juez Activo • ${cfg.name}`;
-      document.getElementById("emptyStateTitle").textContent = `Analizar ${cfg.name}`;
-      document.getElementById("ruleDescription").textContent = cfg.rule;
-      document.getElementById("ruleBadge").textContent = cfg.badge;
-      document.getElementById("metric1Label").textContent = cfg.m1.label;
-      document.getElementById("metric1Target").textContent = cfg.m1.target;
-      document.getElementById("metric2Label").textContent = cfg.m2.label;
-      document.getElementById("metric2Target").textContent = cfg.m2.target;
-      document.getElementById("metric3Label").textContent = cfg.m3.label;
-      document.getElementById("metric3Target").textContent = cfg.m3.target;
-      resetSession();
-    }
-
-    function resetBBJAttempt() {
-      bbjState.minHorizontalAngle = 90;
-      bbjState.minLoadKneeAngle = 180;
-      bbjState.takeoffAnkleX = null;
-      bbjState.maxJumpLiftPct = 0;
-      bbjState.maxJumpAdvancePct = 0;
-      bbjState.validPlankAchieved = false;
-      bbjState.validTakeoffAchieved = false;
-      bbjState.stepWarningIssued = false;
-    }
-
-    function resetSession() {
-      validReps = 0;
-      noReps = 0;
-      repHistory = [];
-      phase = "top";
-      repStartTime = null;
-      minMetric1InRep = 180;
-      minMetric2InRep = 180;
-      maxMetric1InRep = 0;
-      maxTorsoTiltInRep = 0;
-      reachedValidDepth = false;
-      postureWarningInRep = false;
-      smoothAngles = { m1: null, m2: null, m3: null };
-
-      bbjState.groundAnkleY = 0.88;
-      bbjState.standingBodyHeight = 0.62;
-      resetBBJAttempt();
-
-      document.getElementById("validRepsCount").textContent = "0";
-      document.getElementById("noRepsCount").textContent = "0";
-      document.getElementById("lastRepTime").textContent = "-- s";
-      document.getElementById("currentPhase").textContent = "En espera";
-      renderRepHistory();
-    }
-
-    exerciseSelect.addEventListener("change", (e) => {
-      navigateTo(`#${e.target.value}`);
-    });
-
-    document.getElementById("btnReset").addEventListener("click", resetSession);
-
-    // =========================================================
-    // 8. LÓGICA DE EVALUACIÓN BIOMECÁNICA
+    // 8. LÓGICA DE EVALUACIÓN BIOMECÁNICA MEJORADA (6 ESTACIONES)
     // =========================================================
     function analyzeBiomechanics(landmarks, nowSec) {
-      const leftVis = (landmarks[11].visibility || 0.9) + (landmarks[23].visibility || 0.9) + (landmarks[25].visibility || 0.9);
-      const rightVis = (landmarks[12].visibility || 0.9) + (landmarks[24].visibility || 0.9) + (landmarks[26].visibility || 0.9);
+      if (!landmarks || landmarks.length < 29) return null;
+
+      // Visibilidad acumulada de cada lado para elegir el perfil dominante
+      const leftVis = (landmarks[11]?.visibility ?? 0.8) + (landmarks[23]?.visibility ?? 0.8) + (landmarks[25]?.visibility ?? 0.8) + (landmarks[27]?.visibility ?? 0.8);
+      const rightVis = (landmarks[12]?.visibility ?? 0.8) + (landmarks[24]?.visibility ?? 0.8) + (landmarks[26]?.visibility ?? 0.8) + (landmarks[28]?.visibility ?? 0.8);
       const isLeft = leftVis >= rightVis;
 
       document.getElementById("detectedSide").textContent =
@@ -832,7 +614,11 @@
       const rHipAngle = calculateAngle(landmarks[12], landmarks[24], landmarks[26]);
 
       if (currentExercise === "wallball") {
-        evaluateWallBall(kneeAngle, hipAngle, torsoTilt, nowSec);
+        // Toma la menor flexión entre ambos lados o el perfil dominante para funcionar en vista frontal y lateral
+        const effectiveKnee = Math.min(kneeAngle, (lKneeAngle + rKneeAngle) / 2);
+        const effectiveHip = Math.min(hipAngle, (lHipAngle + rHipAngle) / 2);
+        const hipBelowParallel = hip.y >= knee.y - 0.03;
+        evaluateWallBall(effectiveKnee, effectiveHip, torsoTilt, hipBelowParallel, nowSec);
         return { type: "single", arcJoint: knee, arcA: hip, arcC: ankle, arcAngle: smoothAngles.m1, valid: reachedValidDepth };
       } else if (currentExercise === "sandbag_lunges" || currentExercise === "bodyweight_lunges") {
         const isWeighted = currentExercise === "sandbag_lunges";
@@ -850,15 +636,35 @@
           valid: bbjState.validPlankAchieved && bbjState.validTakeoffAchieved
         };
       } else if (currentExercise === "overhead") {
-        evaluateOverhead(elbowAngle, shoulderAngle, hipAngle, nowSec);
+        const lElbowAngle = calculateAngle(landmarks[11], landmarks[13], landmarks[15]);
+        const rElbowAngle = calculateAngle(landmarks[12], landmarks[14], landmarks[16]);
+        const bestElbow = Math.max(elbowAngle, lElbowAngle, rElbowAngle);
+        const bestShoulder = Math.max(
+          shoulderAngle,
+          calculateAngle(landmarks[23], landmarks[11], landmarks[13]),
+          calculateAngle(landmarks[24], landmarks[12], landmarks[14])
+        );
+        // Verifica también altura física de muñecas respecto a cabeza (nariz landmark 0) y hombros
+        const noseY = landmarks[0]?.y ?? (Math.min(landmarks[11].y, landmarks[12].y) - 0.12);
+        const minWristY = Math.min(landmarks[15].y, landmarks[16].y);
+        const avgShoulderY = (landmarks[11].y + landmarks[12].y) / 2;
+        const wristsOverhead = minWristY < noseY - 0.02;
+        const wristsAtRack = minWristY >= avgShoulderY - 0.06;
+
+        evaluateOverhead(bestElbow, bestShoulder, hipAngle, wristsOverhead, wristsAtRack, nowSec);
         return { type: "single", arcJoint: elbow, arcA: shoulder, arcC: wrist, arcAngle: smoothAngles.m1, valid: reachedValidDepth };
       } else if (currentExercise === "deadlift") {
-        evaluateDeadlift(hipAngle, kneeAngle, torsoTilt, nowSec);
+        const minHip = Math.min(hipAngle, lHipAngle, rHipAngle);
+        const maxKnee = Math.max(kneeAngle, lKneeAngle, rKneeAngle);
+        evaluateDeadlift(minHip, maxKnee, torsoTilt, nowSec);
         return { type: "single", arcJoint: hip, arcA: shoulder, arcC: knee, arcAngle: smoothAngles.m1, valid: reachedValidDepth };
       }
     }
 
-    function evaluateWallBall(kneeAngle, hipAngle, torsoTilt, nowSec) {
+    // ---------------------------------------------------------
+    // 8.1 WALL BALLS / SENTADILLAS
+    // ---------------------------------------------------------
+    function evaluateWallBall(kneeAngle, hipAngle, torsoTilt, hipBelowParallel, nowSec) {
       smoothAngles.m1 = smooth(smoothAngles.m1, kneeAngle);
       smoothAngles.m2 = smooth(smoothAngles.m2, hipAngle);
       smoothAngles.m3 = smooth(smoothAngles.m3, torsoTilt);
@@ -869,7 +675,7 @@
 
       if (phase === "top") {
         document.getElementById("currentPhase").textContent = "Posición inicial";
-        if (k < 145) {
+        if (k < 148 || h < 148) {
           phase = "descending";
           repStartTime = nowSec;
           minMetric1InRep = k;
@@ -879,30 +685,44 @@
       } else if (phase === "descending") {
         document.getElementById("currentPhase").textContent = "Descenso (Sentadilla)";
         if (k < minMetric1InRep) minMetric1InRep = k;
-        if (k <= 90) reachedValidDepth = true;
-        if (smoothAngles.m3 > 38 && !postureWarningInRep) {
+        // Profundidad válida por ángulo de rodilla <= 100° o cadera bajo paralelo
+        if (k <= 100 || hipBelowParallel) reachedValidDepth = true;
+        if (smoothAngles.m3 > 40 && !postureWarningInRep) {
           postureWarningInRep = true;
           showAlert("¡Mantén el pecho arriba! Torso muy inclinado", "warning");
         }
-        if (k > minMetric1InRep + 12) phase = "ascending";
+        if (k > minMetric1InRep + 10) phase = "ascending";
       } else if (phase === "ascending") {
         document.getElementById("currentPhase").textContent = "Subida / Extensión";
-        if (k >= 160 && h >= 160) {
+        if (k >= 155 && h >= 155) {
           const duration = repStartTime ? (nowSec - repStartTime).toFixed(2) : "1.50";
           if (reachedValidDepth) {
             recordRep(true, `Rodilla mín: ${Math.round(minMetric1InRep)}°`, duration);
           } else {
-            recordRep(false, `Faltó profundidad (${Math.round(minMetric1InRep)}° > 90°)`, duration);
+            recordRep(false, `Faltó profundidad (${Math.round(minMetric1InRep)}° > 100°)`, duration);
           }
           phase = "top";
         }
       }
     }
 
+    // ---------------------------------------------------------
+    // 8.2 SANDBAG LUNGES & BODYWEIGHT LUNGES
+    // ---------------------------------------------------------
     function evaluateLunges(landmarks, lKnee, rKnee, lHip, rHip, torsoTilt, isWeighted, nowSec) {
-      const leftIsFront = landmarks[27].y >= landmarks[28].y;
+      // Identifica pierna delantera por posición vertical del tobillo o menor ángulo de rodilla
+      const leftIsFront = Math.abs(landmarks[27].y - landmarks[28].y) > 0.02
+        ? landmarks[27].y >= landmarks[28].y
+        : lKnee <= rKnee;
       const frontKneeRaw = leftIsFront ? lKnee : rKnee;
       const backKneeRaw = leftIsFront ? rKnee : lKnee;
+
+      // Descenso de cadera normalizado respecto a la longitud de pierna como respaldo ante oclusión
+      const midHipY = (landmarks[23].y + landmarks[24].y) / 2;
+      const maxAnkleY = Math.max(landmarks[27].y, landmarks[28].y);
+      const midShoulderY = (landmarks[11].y + landmarks[12].y) / 2;
+      const bodySpan = Math.max(0.25, maxAnkleY - midShoulderY);
+      const hipToAnkleRatio = (maxAnkleY - midHipY) / bodySpan;
 
       smoothAngles.m1 = smooth(smoothAngles.m1, frontKneeRaw);
       smoothAngles.m2 = smooth(smoothAngles.m2, backKneeRaw);
@@ -913,14 +733,14 @@
       const bk = smoothAngles.m2;
       const tilt = smoothAngles.m3;
 
-      const maxFrontKnee = isWeighted ? 95 : 90;
-      const maxBackKnee = isWeighted ? 100 : 95;
-      const maxTorsoTilt = isWeighted ? 32 : 18;
-      const standingExt = isWeighted ? 165 : 168;
+      const maxFrontKnee = isWeighted ? 105 : 100;
+      const maxBackKnee = isWeighted ? 110 : 105;
+      const maxTorsoTilt = isWeighted ? 35 : 22;
+      const standingExt = 158;
 
       if (phase === "top") {
         document.getElementById("currentPhase").textContent = "De pie / Transición";
-        if (fk < 140 || bk < 140) {
+        if (fk < 145 || bk < 145) {
           phase = "descending";
           repStartTime = nowSec;
           minMetric1InRep = fk;
@@ -934,16 +754,23 @@
         if (fk < minMetric1InRep) minMetric1InRep = fk;
         if (bk < minMetric2InRep) minMetric2InRep = bk;
         if (tilt > maxTorsoTiltInRep) maxTorsoTiltInRep = tilt;
-        if (fk <= maxFrontKnee && bk <= maxBackKnee) reachedValidDepth = true;
+
+        // Válida si ambas rodillas cumplen ángulo o si una cumple y la cadera baja profundamente (< 0.36 del cuerpo)
+        const bilateralDepthOk = fk <= maxFrontKnee && bk <= maxBackKnee;
+        const hipDropDepthOk = Math.min(fk, bk) <= maxFrontKnee && hipToAnkleRatio <= 0.36;
+        if (bilateralDepthOk || hipDropDepthOk) reachedValidDepth = true;
 
         if (tilt > maxTorsoTilt && !postureWarningInRep) {
           postureWarningInRep = true;
           showAlert(`Torso inclinado (${Math.round(tilt)}° > ${maxTorsoTilt}°)`, "warning");
         }
-        if (fk > minMetric1InRep + 14 && bk > minMetric2InRep + 14) phase = "ascending";
+        if (fk > minMetric1InRep + 11 && bk > minMetric2InRep + 11) phase = "ascending";
       } else if (phase === "ascending") {
         document.getElementById("currentPhase").textContent = "Recuperación / Extensión";
-        if (lKnee >= standingExt && rKnee >= standingExt && lHip >= standingExt && rHip >= standingExt) {
+        const kneesExtended = (lKnee >= standingExt && rKnee >= standingExt) || ((lKnee + rKnee) / 2 >= standingExt + 3);
+        const hipsExtended = (lHip >= standingExt - 4 && rHip >= standingExt - 4) || ((lHip + rHip) / 2 >= standingExt);
+
+        if (kneesExtended && hipsExtended) {
           const duration = repStartTime ? (nowSec - repStartTime).toFixed(2) : "1.80";
           const detail = `Del: ${Math.round(minMetric1InRep)}° | Tras: ${Math.round(minMetric2InRep)}° | Torso: ${Math.round(maxTorsoTiltInRep)}°`;
           if (reachedValidDepth) {
@@ -956,6 +783,9 @@
       }
     }
 
+    // ---------------------------------------------------------
+    // 8.3 BURPEE BROAD JUMPS
+    // ---------------------------------------------------------
     function evaluateBurpeeBroadJump(landmarks, shoulder, hip, knee, ankle, lKnee, rKnee, nowSec) {
       const horizAngle = calculateHorizontalAngle(hip, shoulder);
       const avgKnee = (lKnee + rKnee) / 2;
@@ -967,10 +797,10 @@
       smoothAngles.m1 = smooth(smoothAngles.m1, horizAngle);
       smoothAngles.m2 = smooth(smoothAngles.m2, avgKnee);
 
-      if (phase === "top" && horizAngle > 65 && avgKnee > 155) {
-        bbjState.groundAnkleY = smooth(bbjState.groundAnkleY, midAnkleY, 0.2);
-        const currentHeight = Math.max(0.25, midAnkleY - midShoulderY);
-        bbjState.standingBodyHeight = smooth(bbjState.standingBodyHeight, currentHeight, 0.2);
+      if (phase === "top" && horizAngle > 60 && avgKnee > 150) {
+        bbjState.groundAnkleY = smooth(bbjState.groundAnkleY, midAnkleY, 0.25);
+        const currentHeight = Math.max(0.22, midAnkleY - midShoulderY);
+        bbjState.standingBodyHeight = smooth(bbjState.standingBodyHeight, currentHeight, 0.25);
       }
 
       const currentAdvancePct =
@@ -988,7 +818,7 @@
 
       if (phase === "top") {
         document.getElementById("currentPhase").textContent = "De pie (Inicio Burpee)";
-        if (hAng < 58 || kAng < 120) {
+        if (hAng < 58 || kAng < 125) {
           phase = "plank";
           repStartTime = nowSec;
           resetBBJAttempt();
@@ -1000,12 +830,12 @@
           bbjState.minHorizontalAngle = hAng;
         }
 
-        const hipNearGround = Math.abs(midHipY - bbjState.groundAnkleY) <= bbjState.standingBodyHeight * 0.28;
-        if (hAng <= 25 && hipNearGround) {
+        const hipNearGround = Math.abs(midHipY - bbjState.groundAnkleY) <= bbjState.standingBodyHeight * 0.36;
+        if (hAng <= 35 && hipNearGround) {
           bbjState.validPlankAchieved = true;
         }
 
-        if (hAng > 42 && hAng > bbjState.minHorizontalAngle + 15) {
+        if (hAng > 44 && hAng > bbjState.minHorizontalAngle + 12) {
           phase = "jump_load";
           bbjState.minLoadKneeAngle = kAng;
           bbjState.takeoffAnkleX = midAnkleX;
@@ -1017,7 +847,7 @@
         }
 
         const ankleSplit = Math.abs(landmarks[27].x - landmarks[28].x);
-        if (ankleSplit > bbjState.standingBodyHeight * 0.42 && !bbjState.stepWarningIssued) {
+        if (ankleSplit > bbjState.standingBodyHeight * 0.45 && !bbjState.stepWarningIssued) {
           bbjState.stepWarningIssued = true;
           showAlert("¡Sin pasos extra! Salta con ambos pies juntos", "warning");
         }
@@ -1025,13 +855,14 @@
         const bothAnklesLift = bbjState.groundAnkleY - Math.max(landmarks[27].y, landmarks[28].y);
         const liftPct = (bothAnklesLift / Math.max(0.2, bbjState.standingBodyHeight)) * 100;
 
-        if (liftPct > 4.5 && kAng > 148) {
+        if (liftPct > 3.5 && kAng > 142) {
           phase = "airborne";
           bbjState.maxJumpLiftPct = liftPct;
           bbjState.maxJumpAdvancePct = currentAdvancePct;
-        } else if (hAng > 74 && kAng > 164 && repStartTime && nowSec - repStartTime > 1.8) {
+        } else if (hAng > 70 && kAng > 162 && repStartTime && nowSec - repStartTime > 1.5) {
+          // Si se puso de pie completamente sin saltar, registra No-Rep y reinicia ciclo
           const duration = (nowSec - repStartTime).toFixed(2);
-          recordRep(false, `Sin salto (Plancha: ${Math.round(bbjState.minHorizontalAngle)}° | Avance: 0%)`, duration);
+          recordRep(false, `Sin salto horizontal (Plancha: ${Math.round(bbjState.minHorizontalAngle)}°)`, duration);
           phase = "top";
         }
       } else if (phase === "airborne") {
@@ -1042,21 +873,21 @@
         if (liftPct > bbjState.maxJumpLiftPct) bbjState.maxJumpLiftPct = liftPct;
         if (currentAdvancePct > bbjState.maxJumpAdvancePct) bbjState.maxJumpAdvancePct = currentAdvancePct;
 
-        if (bbjState.maxJumpLiftPct >= 4.5 && bbjState.maxJumpAdvancePct >= 12) {
+        if (bbjState.maxJumpLiftPct >= 3.5 && bbjState.maxJumpAdvancePct >= 8) {
           bbjState.validTakeoffAchieved = true;
         }
 
-        const landed = midAnkleY >= bbjState.groundAnkleY - bbjState.standingBodyHeight * 0.035;
-        if (landed && kAng >= 135) {
+        const landed = midAnkleY >= bbjState.groundAnkleY - bbjState.standingBodyHeight * 0.04;
+        if (landed && kAng >= 130) {
           const duration = repStartTime ? (nowSec - repStartTime).toFixed(2) : "2.80";
           const detail = `Plancha: ${Math.round(bbjState.minHorizontalAngle)}° | Impulso: ${Math.round(bbjState.minLoadKneeAngle)}° | Avance: ${Math.round(bbjState.maxJumpAdvancePct)}%`;
 
           if (bbjState.validPlankAchieved && bbjState.validTakeoffAchieved) {
             recordRep(true, detail, duration);
           } else if (!bbjState.validPlankAchieved) {
-            recordRep(false, `No bajó pecho/plancha (${Math.round(bbjState.minHorizontalAngle)}° > 25°)`, duration);
+            recordRep(false, `No bajó pecho/plancha (${Math.round(bbjState.minHorizontalAngle)}° > 35°)`, duration);
           } else {
-            recordRep(false, `Salto/avance insuficiente (${Math.round(bbjState.maxJumpAdvancePct)}% < 12%)`, duration);
+            recordRep(false, `Salto/avance insuficiente (${Math.round(bbjState.maxJumpAdvancePct)}% < 8%)`, duration);
           }
 
           bbjState.groundAnkleY = midAnkleY;
@@ -1065,7 +896,10 @@
       }
     }
 
-    function evaluateOverhead(elbowAngle, shoulderAngle, hipAngle, nowSec) {
+    // ---------------------------------------------------------
+    // 8.4 PUSH PRESS / THRUSTERS / OVERHEAD
+    // ---------------------------------------------------------
+    function evaluateOverhead(elbowAngle, shoulderAngle, hipAngle, wristsOverhead, wristsAtRack, nowSec) {
       smoothAngles.m1 = smooth(smoothAngles.m1, elbowAngle);
       smoothAngles.m2 = smooth(smoothAngles.m2, shoulderAngle);
       smoothAngles.m3 = smooth(smoothAngles.m3, hipAngle);
@@ -1076,7 +910,7 @@
 
       if (phase === "top") {
         document.getElementById("currentPhase").textContent = "Posición Rack";
-        if (e > 110) {
+        if (e > 115 || wristsOverhead) {
           phase = "ascending";
           repStartTime = nowSec;
           maxMetric1InRep = e;
@@ -1085,22 +919,30 @@
       } else if (phase === "ascending") {
         document.getElementById("currentPhase").textContent = "Empuje Vertical";
         if (e > maxMetric1InRep) maxMetric1InRep = e;
-        if (e >= 165 && s >= 160) reachedValidDepth = true;
-        if (e < maxMetric1InRep - 15) phase = "descending";
+        // Bloqueo válido si codo >= 160° y hombro >= 150°, o muñecas claramente sobre la cabeza con codo >= 155°
+        if ((e >= 160 && s >= 150) || (wristsOverhead && e >= 155)) {
+          reachedValidDepth = true;
+        }
+        if ((e < maxMetric1InRep - 14 && !wristsOverhead) || wristsAtRack) {
+          phase = "descending";
+        }
       } else if (phase === "descending") {
         document.getElementById("currentPhase").textContent = "Retorno a Rack";
-        if (e <= 95) {
+        if (e <= 115 || wristsAtRack) {
           const duration = repStartTime ? (nowSec - repStartTime).toFixed(2) : "1.40";
           if (reachedValidDepth) {
             recordRep(true, `Bloqueo codo: ${Math.round(maxMetric1InRep)}°`, duration);
           } else {
-            recordRep(false, `Sin bloqueo superior (${Math.round(maxMetric1InRep)}° < 165°)`, duration);
+            recordRep(false, `Sin bloqueo superior (${Math.round(maxMetric1InRep)}° < 160°)`, duration);
           }
           phase = "top";
         }
       }
     }
 
+    // ---------------------------------------------------------
+    // 8.5 PESO MUERTO / KETTLEBELL SWINGS
+    // ---------------------------------------------------------
     function evaluateDeadlift(hipAngle, kneeAngle, torsoTilt, nowSec) {
       smoothAngles.m1 = smooth(smoothAngles.m1, hipAngle);
       smoothAngles.m2 = smooth(smoothAngles.m2, kneeAngle);
@@ -1109,31 +951,35 @@
 
       const h = smoothAngles.m1;
       const k = smoothAngles.m2;
+      const tilt = smoothAngles.m3;
 
       if (phase === "top") {
         document.getElementById("currentPhase").textContent = "Bloqueo Superior";
-        if (h < 145) {
+        if (h < 150 || tilt > 25) {
           phase = "descending";
           repStartTime = nowSec;
           minMetric1InRep = h;
+          maxTorsoTiltInRep = tilt;
           reachedValidDepth = false;
           postureWarningInRep = false;
         }
       } else if (phase === "descending") {
         document.getElementById("currentPhase").textContent = "Bisagra de Cadera";
         if (h < minMetric1InRep) minMetric1InRep = h;
-        if (h <= 115) reachedValidDepth = true;
-        if (h < 65 && !postureWarningInRep) {
+        if (tilt > maxTorsoTiltInRep) maxTorsoTiltInRep = tilt;
+        // Bisagra válida si cadera <= 125° o torso inclinado >= 35°
+        if (h <= 125 || tilt >= 35) reachedValidDepth = true;
+        if (h < 60 && !postureWarningInRep) {
           postureWarningInRep = true;
           showAlert("¡Cuidado! Flexión excesiva de cadera/espalda", "warning");
         }
-        if (h > minMetric1InRep + 12) phase = "ascending";
+        if (h > minMetric1InRep + 10 && tilt < maxTorsoTiltInRep - 8) phase = "ascending";
       } else if (phase === "ascending") {
         document.getElementById("currentPhase").textContent = "Extensión de Cadera";
-        if (h >= 165 && k >= 165) {
+        if (h >= 160 && k >= 155 && tilt <= 22) {
           const duration = repStartTime ? (nowSec - repStartTime).toFixed(2) : "1.60";
           if (reachedValidDepth) {
-            recordRep(true, `Bisagra mín: ${Math.round(minMetric1InRep)}°`, duration);
+            recordRep(true, `Bisagra mín: ${Math.round(minMetric1InRep)}° | Torso: ${Math.round(maxTorsoTiltInRep)}°`, duration);
           } else {
             recordRep(false, `Bisagra incompleta (${Math.round(minMetric1InRep)}°)`, duration);
           }
@@ -1489,6 +1335,14 @@
           canvas.height = video.videoHeight || 720;
         }
 
+        // Actualiza la barra de progreso y reloj MM:SS mientras se reproduce un video
+        if (mode === "video" && !isSeeking && isFinite(video.duration) && video.duration > 0) {
+          videoSeekBar.max = video.duration;
+          videoSeekBar.value = video.currentTime;
+          currentTimeLabel.textContent = formatTimeMMSS(video.currentTime);
+          durationTimeLabel.textContent = formatTimeMMSS(video.duration);
+        }
+
         drawSourceToCanvas(video);
 
         if (poseLandmarker && (!video.paused || mode === "webcam")) {
@@ -1507,7 +1361,7 @@
     requestAnimationFrame(renderLoop);
 
     // =========================================================
-    // 12. CONTROLES DE ENTRADA (VIDEO / CÁMARA / DEMO)
+    // 12. CONTROLES DE ENTRADA Y REPRODUCCIÓN (VIDEO / CÁMARA / DEMO)
     // =========================================================
     function enableControls() {
       emptyState.classList.add("hidden");
@@ -1520,6 +1374,21 @@
         video.srcObject = null;
       }
       video.pause();
+    }
+
+    // Procesa un cuadro pausado al arrastrar la barra de tiempo o mover +/- cuadros
+    function analyzePausedFrame() {
+      if (mode === "video" && video.readyState >= 2) {
+        drawSourceToCanvas(video);
+        if (poseLandmarker) {
+          const result = poseLandmarker.detectForVideo(video, performance.now());
+          if (result.landmarks && result.landmarks.length > 0) {
+            const { target, others } = selectBestAthlete(result.landmarks);
+            const evalResult = target ? analyzeBiomechanics(target, performance.now() / 1000) : null;
+            drawOverlay(target, evalResult, others);
+          }
+        }
+      }
     }
 
     // Corrección explícita del botón Subir Video
@@ -1540,13 +1409,17 @@
 
       const objectUrl = URL.createObjectURL(file);
       video.src = objectUrl;
-      video.loop = true;
+      video.loop = document.getElementById("toggleLoop").checked;
       video.muted = true;
       video.playsInline = true;
 
       video.onloadedmetadata = () => {
         canvas.width = video.videoWidth || 1280;
         canvas.height = video.videoHeight || 720;
+        videoSeekBar.max = video.duration || 100;
+        videoSeekBar.value = 0;
+        currentTimeLabel.textContent = "00:00";
+        durationTimeLabel.textContent = formatTimeMMSS(video.duration);
         mode = "video";
         isPlaying = true;
         enableControls();
@@ -1557,7 +1430,81 @@
         });
       };
 
+      video.onended = () => {
+        if (!video.loop) {
+          isPlaying = false;
+          document.getElementById("btnPlayPause").textContent = "Reanudar";
+        }
+      };
+
       e.target.value = "";
+    });
+
+    // Barra de progreso arrastrable (Seek bar)
+    videoSeekBar.addEventListener("input", () => {
+      if (mode !== "video") return;
+      isSeeking = true;
+      const targetTime = parseFloat(videoSeekBar.value);
+      video.currentTime = targetTime;
+      currentTimeLabel.textContent = formatTimeMMSS(targetTime);
+    });
+
+    videoSeekBar.addEventListener("change", () => {
+      isSeeking = false;
+      if (mode === "video" && video.paused) {
+        setTimeout(analyzePausedFrame, 60);
+      }
+    });
+
+    // Activar o desactivar bucle de reproducción
+    document.getElementById("toggleLoop").addEventListener("change", (e) => {
+      video.loop = e.target.checked;
+    });
+
+    // Retroceder / Adelantar 5 segundos
+    document.getElementById("btnBack5s").addEventListener("click", () => {
+      if (mode === "video") {
+        video.currentTime = Math.max(0, video.currentTime - 5);
+        videoSeekBar.value = video.currentTime;
+        currentTimeLabel.textContent = formatTimeMMSS(video.currentTime);
+        if (video.paused) setTimeout(analyzePausedFrame, 60);
+      } else if (mode === "demo") {
+        demoTime = Math.max(0, demoTime - 5);
+      }
+    });
+
+    document.getElementById("btnFwd5s").addEventListener("click", () => {
+      if (mode === "video") {
+        video.currentTime = Math.min(video.duration || 0, video.currentTime + 5);
+        videoSeekBar.value = video.currentTime;
+        currentTimeLabel.textContent = formatTimeMMSS(video.currentTime);
+        if (video.paused) setTimeout(analyzePausedFrame, 60);
+      } else if (mode === "demo") {
+        demoTime += 5;
+      }
+    });
+
+    // Retroceder 1 cuadro
+    document.getElementById("btnPrevFrame").addEventListener("click", () => {
+      if (mode === "video") {
+        video.pause();
+        isPlaying = false;
+        document.getElementById("btnPlayPause").textContent = "Reanudar";
+        video.currentTime = Math.max(0, video.currentTime - 1 / 30);
+        videoSeekBar.value = video.currentTime;
+        currentTimeLabel.textContent = formatTimeMMSS(video.currentTime);
+        setTimeout(analyzePausedFrame, 60);
+      } else if (mode === "demo") {
+        isPlaying = false;
+        document.getElementById("btnPlayPause").textContent = "Reanudar";
+        demoTime = Math.max(0, demoTime - 0.05);
+        const poses = generateSyntheticPoses(demoTime);
+        const { target, others } = selectBestAthlete(poses);
+        const evalResult = target ? analyzeBiomechanics(target, demoTime) : null;
+        ctx.fillStyle = "#0b1120";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        drawOverlay(target, evalResult, others);
+      }
     });
 
     document.getElementById("btnWebcam").addEventListener("click", async () => {
@@ -1577,6 +1524,9 @@
         });
         video.srcObject = stream;
         await video.play();
+        videoSeekBar.value = 0;
+        currentTimeLabel.textContent = "LIVE";
+        durationTimeLabel.textContent = "LIVE";
         mode = "webcam";
         isPlaying = true;
         enableControls();
@@ -1592,6 +1542,9 @@
       clearTargetSelection(true);
       canvas.width = 1280;
       canvas.height = 720;
+      videoSeekBar.value = 0;
+      currentTimeLabel.textContent = "DEMO";
+      durationTimeLabel.textContent = "LOOP";
       mode = "demo";
       isPlaying = true;
       demoTime = 0;
@@ -1613,6 +1566,16 @@
           isPlaying = false;
           document.getElementById("btnPlayPause").textContent = "Reanudar";
         }
+      } else if (mode === "webcam") {
+        if (video.paused) {
+          video.play();
+          isPlaying = true;
+          document.getElementById("btnPlayPause").textContent = "Pausar";
+        } else {
+          video.pause();
+          isPlaying = false;
+          document.getElementById("btnPlayPause").textContent = "Reanudar";
+        }
       } else if (mode === "demo") {
         isPlaying = !isPlaying;
         document.getElementById("btnPlayPause").textContent = isPlaying ? "Pausar" : "Reanudar";
@@ -1625,17 +1588,9 @@
         isPlaying = false;
         document.getElementById("btnPlayPause").textContent = "Reanudar";
         video.currentTime = Math.min(video.duration, video.currentTime + 1 / 30);
-        setTimeout(() => {
-          drawSourceToCanvas(video);
-          if (poseLandmarker) {
-            const result = poseLandmarker.detectForVideo(video, performance.now());
-            if (result.landmarks && result.landmarks.length > 0) {
-              const { target, others } = selectBestAthlete(result.landmarks);
-              const evalResult = target ? analyzeBiomechanics(target, performance.now() / 1000) : null;
-              drawOverlay(target, evalResult, others);
-            }
-          }
-        }, 60);
+        videoSeekBar.value = video.currentTime;
+        currentTimeLabel.textContent = formatTimeMMSS(video.currentTime);
+        setTimeout(analyzePausedFrame, 60);
       } else if (mode === "demo") {
         isPlaying = false;
         document.getElementById("btnPlayPause").textContent = "Reanudar";
